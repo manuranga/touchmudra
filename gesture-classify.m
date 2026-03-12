@@ -1,8 +1,8 @@
 // gesture-classify: Classify gestures from a JSONL touch stream on stdin
 // Usage: gesture-classify [-v] [--json]
 //
-//   gesture-log | gesture-classify
-//   gesture-log -t 5s | gesture-classify
+//   gesture-capture | gesture-classify
+//   gesture-capture -t 5s | gesture-classify
 //   cat recording.jsonl | gesture-classify
 //   cat recording.jsonl | gesture-classify --json
 //

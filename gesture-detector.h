@@ -1,7 +1,7 @@
 // gesture-detector.h: Live multitouch detector lifecycle
 // Provides detector_init, detector_start, detector_run, detector_stop
 // plus multitouch framework loading, touch/CGEvent callbacks, and signal handling.
-// Used by gesture-detect and gesture-send.
+// Used by gesture-capture-classify and gesture-capture-classify-send.
 
 #ifndef GESTURE_DETECTOR_H
 #define GESTURE_DETECTOR_H

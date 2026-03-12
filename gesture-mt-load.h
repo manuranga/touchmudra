@@ -1,5 +1,5 @@
 // gesture-mt-load.h: MultitouchSupport framework loading and timing
-// Shared by gesture-detector.h (live detection) and gesture-log.m (recording)
+// Shared by gesture-detector.h (live detection) and gesture-capture.m (recording)
 
 #ifndef GESTURE_MT_LOAD_H
 #define GESTURE_MT_LOAD_H

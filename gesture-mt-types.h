@@ -1,5 +1,5 @@
 // gesture-mt-types.h: Shared MultitouchSupport type definitions
-// Included by both gesture-common.h (detection) and gesture-log.m (recording)
+// Included by both gesture-common.h (detection) and gesture-capture.m (recording)
 // so the struct layout is always in sync.
 
 #ifndef GESTURE_MT_TYPES_H

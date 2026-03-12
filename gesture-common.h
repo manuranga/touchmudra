@@ -1,5 +1,5 @@
 // gesture-common.h: Shared multitouch gesture detection types and logic
-// Used by gesture-detect, gesture-send (via gesture-detector.h), and gesture-classify
+// Used by gesture-capture-classify, gesture-capture-classify-send (via gesture-detector.h), and gesture-classify
 
 #ifndef GESTURE_COMMON_H
 #define GESTURE_COMMON_H

@@ -3,7 +3,7 @@ set -e
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 DATA="$DIR/data"
-LOG="$DIR/gesture-log"
+LOG="$DIR/gesture-capture"
 DURATION="${1:-10s}"
 
 mkdir -p "$DATA"

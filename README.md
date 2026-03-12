@@ -16,55 +16,47 @@ Binaries are output to `dist/`.
 
 ## Tools
 
-| Binary            | Purpose                                                         |
-| ----------------- | --------------------------------------------------------------- |
-| `gesture-detect`  | Print detected gestures to stdout in real time                  |
-| `gesture-send`    | Detect gestures and send keystrokes (tiptap → Ctrl+PageUp/Down) |
-| `gesture-log`     | Stream raw touch frames as JSONL to stdout                      |
-| `gesture-classify`| Classify a JSONL touch stream from stdin                        |
-
-`gesture-log` and `gesture-classify` follow Unix conventions — compose them with pipes and redirects:
-
-    # Live pipeline
-    dist/gesture-log | dist/gesture-classify
+| Binary                          | Purpose                                                        |
+| ------------------------------- | -------------------------------------------------------------- | ---------------------------------------------- |
+| `gesture-capture`               | Stream raw touch frames as JSONL to stdout                     |
+| `gesture-classify`              | Classify a JSONL touch stream from stdin                       |
+| `gesture-capture-classify`      | Same as `gesture-capture                                       | gesture-classify` but without JSONL in between |
+| `gesture-capture-classify-send` | Do above then send keystrokes (e.g. tiptap → Ctrl+PageUp/Down) |
 
     # Save a recording, classify later
-    dist/gesture-log -t 10s > recording.jsonl
-    cat recording.jsonl | dist/gesture-classify
+    gesture-capture -t 10s > recording.jsonl
+    cat recording.jsonl | gesture-classify
 
-    # Verbose (with timestamps)
-    cat recording.jsonl | dist/gesture-classify -v
+    # Verbose (with line numbers)
+    cat recording.jsonl | gesture-classify -v
 
-    # Machine-readable JSON output
-    cat recording.jsonl | dist/gesture-classify --json
-
-`gesture-send` is a single integrated tool with no JSON intermediary, for low-latency use.
+    # Machine-readable JSON output, this is what we use for tests
+    cat recording.jsonl | gesture-classify --json -v
 
 ## Architecture
 
 ```
-                        gesture-mt-types.h
-                       (MTTouch struct, typedefs)
-                      /          |            \
-                     /           |             \
-          gesture-common.h   gesture-jsonl.h    gesture-log.m
-         (detection logic,   (JSONL format:     (standalone,
-          types, analysis)    write / replay)    own MT loading)
-              |    \              |     \             |
-              |     \______  ____|      |             |
-              |            \/           |             |
-        gesture-detector.h    gesture-classify.m      |
-       (live MT lifecycle:    includes common.h       |
-        init, start, run,     then jsonl.h gets:      |
-        stop, callbacks,      - detector_flush()      |
-        framework loading)    - jsonl_replay()        |
-           /        \                                 |
-          /          \                                |
-  gesture-detect.m  gesture-send.m                    |
-                                                      |
-                                       jsonl.h without common.h gets:
-                                       - touch_state_name()
-                                       - jsonl_write_touch_frame()
+              gesture-mt-types.h
+             (MTTouch struct, typedefs)
+              /              \
+             /                \
+    gesture-mt-load.h      gesture-jsonl.h
+   (MT framework loading,  (JSONL format:
+    now_seconds)            write / replay)
+      /          \            |         \
+     /            \           |          \
+gesture-common.h   \         |       gesture-capture.m
+(detection logic,   \        |
+ types, analysis)    \       |
+     |                \      |
+gesture-detector.h          gesture-classify.m
+(live MT lifecycle:          includes common.h
+ init, start, run,          then jsonl.h gets:
+ stop, callbacks)           - detector_flush()
+    /        \              - jsonl_replay()
+   /          \
+gesture-capture-   gesture-capture-
+classify.m     classify-send.m
 ```
 
 ### Header dependency graph
@@ -73,17 +65,21 @@ Binaries are output to `dist/`.
 gesture-mt-types.h          (no deps)
        ^
        |
-gesture-common.h            (types, finger tracking, gesture classification)
-       ^
-       |
-gesture-detector.h          (adds: MT framework, callbacks, run loop)
+gesture-mt-load.h           (MT framework dlopen, now_seconds)
        ^
       / \
      /   \
-gesture-detect.m   gesture-send.m
+gesture-common.h            (types, finger tracking, gesture classification)
+     ^                               |
+     |                          gesture-capture.m (uses mt-load directly)
+gesture-detector.h          (adds: callbacks, run loop)
+       ^
+      / \
+     /   \
+gesture-capture-classify.m   gesture-capture-classify-send.m
 
 gesture-common.h + gesture-jsonl.h --> gesture-classify.m
-                   gesture-jsonl.h --> gesture-log.m
+gesture-mt-load.h + gesture-jsonl.h --> gesture-capture.m
 ```
 
 ### Data flow
@@ -94,16 +90,16 @@ Trackpad hardware
        v
 MultitouchSupport.framework
        |
-       +----> gesture-log ----JSONL----> gesture-classify
+       +----> gesture-capture ----JSONL----> gesture-classify
        |       (record)      (pipe/file)  (offline replay)
        |
-       +----> gesture-detect              (print gestures)
+       +----> gesture-capture-classify         (print gestures)
        |
-       +----> gesture-send                (send keystrokes)
+       +----> gesture-capture-classify-send   (send keystrokes)
 ```
 
 ## Test
 
     make test
 
-Runs `test.js` — for each `data/*.jsonl` recording, pipes it through `gesture-classify --json` and compares the detected gesture set against the matching `data/*.json` expectation file.
+Runs `node test.js` — for each `data/*.jsonl` recording, pipes it through `gesture-classify --json -v` and compares against the matching `data/*.json` expectation file.

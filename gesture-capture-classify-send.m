@@ -1,12 +1,12 @@
-// gesture-send: Realtime gesture detector that sends keystrokes to foreground app
+// gesture-capture-classify-send: Realtime gesture detector that sends keystrokes to foreground app
 // TIPTAP-LEFT  -> Ctrl+PageUp   (previous tab)
 // TIPTAP-RIGHT -> Ctrl+PageDown (next tab)
 // 3-FINGER-SWIPE-DOWN -> Cmd+W  (close tab)
 // 3-FINGER-SWIPE-UP   -> Cmd+T  (new tab)
 // 3-FINGER-CLICK-SWIPE-UP -> Cmd+Shift+T (reopen closed tab)
 //
-// Usage: gesture-send
-// Build: make gesture-send
+// Usage: gesture-capture-classify-send
+// Build: make gesture-capture-classify-send
 
 #include "gesture-detector.h"
 
@@ -63,7 +63,7 @@ int main(int argc, const char *argv[]) {
 
         if (!detector_start(&d)) return 1;
 
-        fprintf(stderr, "gesture-send running. Ctrl-C to stop.\n");
+        fprintf(stderr, "gesture-capture-classify-send running. Ctrl-C to stop.\n");
         fprintf(stderr, "TIPTAP-LEFT -> Ctrl+PageUp, TIPTAP-RIGHT -> Ctrl+PageDown\n");
         fprintf(stderr, "3F-SWIPE-DOWN -> Cmd+W, 3F-SWIPE-UP -> Cmd+T, 3F-CLICK-SWIPE-UP -> Cmd+Shift+T\n");
 

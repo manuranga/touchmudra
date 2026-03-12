@@ -1,9 +1,9 @@
-// gesture-log: Stream raw multitouch trackpad events as JSONL to stdout
-// Usage: gesture-log [-t <duration>]
-// Example: gesture-log -t 10s > recording.jsonl
-//          gesture-log | gesture-classify
+// gesture-capture: Stream raw multitouch trackpad events as JSONL to stdout
+// Usage: gesture-capture [-t <duration>]
+// Example: gesture-capture -t 10s > recording.jsonl
+//          gesture-capture | gesture-classify
 //
-// Build: make gesture-log
+// Build: make gesture-capture
 
 #import <Foundation/Foundation.h>
 #import <Cocoa/Cocoa.h>
