@@ -4,7 +4,7 @@
 //
 // Build: make gesture-capture-classify
 
-#include "gesture-detector.h"
+#include "gesture-runtime.h"
 
 static void print_gesture(GestureType gesture, void *ctx) {
     printf("%s\n", gesture_name(gesture));

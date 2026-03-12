@@ -1,10 +1,10 @@
 // gesture-jsonl.h: Shared JSONL serialization and replay for gesture recordings.
 //
-// Available when gesture-common.h has NOT been included (i.e. gesture-capture):
+// Available when gesture-engine.h has NOT been included (i.e. gesture-capture):
 //   touch_state_name()        — human-readable touch state
 //   jsonl_write_touch_frame() — serialize one MTTouch frame to a JSONL file
 //
-// Available when gesture-common.h has been included first (i.e. gesture-classify):
+// Available when gesture-engine.h has been included first (i.e. gesture-classify):
 //   jsonl_replay()            — replay a JSONL file through a GestureDetector
 //
 // This header is the single source of truth for the on-disk format.
@@ -20,7 +20,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#ifndef GESTURE_COMMON_H
+#ifndef GESTURE_ENGINE_H
 
 static const char *touch_state_name(int state) {
     switch (state) {
@@ -76,7 +76,7 @@ static void jsonl_write_touch_frame(FILE *out, double wall_time, double elapsed,
     fprintf(out, "]}\n");
 }
 
-#else // GESTURE_COMMON_H — replay mode
+#else // GESTURE_ENGINE_H — replay mode
 
 // Flush remaining active fingers as completed
 static void detector_flush(GestureDetector *d) {
@@ -158,6 +158,6 @@ static void jsonl_replay(FILE *in, GestureDetector *d) {
     detector_flush(d);
 }
 
-#endif // GESTURE_COMMON_H
+#endif // GESTURE_ENGINE_H
 
 #endif // GESTURE_JSONL_H

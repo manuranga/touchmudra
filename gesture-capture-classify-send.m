@@ -8,7 +8,7 @@
 // Usage: gesture-capture-classify-send
 // Build: make gesture-capture-classify-send
 
-#include "gesture-detector.h"
+#include "gesture-runtime.h"
 
 static void send_key(CGKeyCode keycode, CGEventFlags flags) {
     CGEventRef down = CGEventCreateKeyboardEvent(NULL, keycode, true);

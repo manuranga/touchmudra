@@ -1,8 +1,8 @@
-// gesture-common.h: Shared multitouch gesture detection types and logic
-// Used by gesture-capture-classify, gesture-capture-classify-send (via gesture-detector.h), and gesture-classify
+// gesture-engine.h: Shared multitouch gesture detection types and logic
+// Used by gesture-capture-classify, gesture-capture-classify-send (via gesture-runtime.h), and gesture-classify
 
-#ifndef GESTURE_COMMON_H
-#define GESTURE_COMMON_H
+#ifndef GESTURE_ENGINE_H
+#define GESTURE_ENGINE_H
 
 #import <Foundation/Foundation.h>
 #import <Cocoa/Cocoa.h>
@@ -378,4 +378,4 @@ static void detector_process_frame(GestureDetector *d, MTTouch *touches, int num
 }
 
 
-#endif // GESTURE_COMMON_H
+#endif // GESTURE_ENGINE_H

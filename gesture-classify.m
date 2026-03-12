@@ -8,7 +8,7 @@
 //
 // Build: make gesture-classify
 
-#include "gesture-common.h"
+#include "gesture-engine.h"
 #include "gesture-jsonl.h"
 
 static int g_verbose = 0;
