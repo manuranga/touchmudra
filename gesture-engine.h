@@ -51,8 +51,7 @@ typedef struct {
 // --- Gesture types ---
 
 typedef enum {
-    GESTURE_NONE = 0,
-    GESTURE_TIPTAP_LEFT,
+    GESTURE_TIPTAP_LEFT = 1,
     GESTURE_TIPTAP_RIGHT,
     GESTURE_3F_SWIPE_UP,
     GESTURE_3F_SWIPE_DOWN,
@@ -66,7 +65,6 @@ static const char *gesture_name(GestureType g) {
         case GESTURE_3F_SWIPE_UP:        return "3-FINGER-SWIPE-UP";
         case GESTURE_3F_SWIPE_DOWN:      return "3-FINGER-SWIPE-DOWN";
         case GESTURE_3F_CLICK_SWIPE_UP:  return "3-FINGER-CLICK-SWIPE-UP";
-        default:                         return "NONE";
     }
 }
 
