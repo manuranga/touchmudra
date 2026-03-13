@@ -144,10 +144,12 @@ static void jsonl_replay(FILE *in, GestureDetector *d) {
             } else if ([type isEqualToString:@"cg_event"]) {
                 NSString *eventType = event[@"event_type"];
                 if ([eventType isEqualToString:@"left_mouse_down"] ||
+                    [eventType isEqualToString:@"right_mouse_down"] ||
                     [eventType isEqualToString:@"other_mouse_down"]) {
                     d->mouse_down = 1;
                     if (d->three_finger_active) d->click_during_3finger = 1;
                 } else if ([eventType isEqualToString:@"left_mouse_up"] ||
+                           [eventType isEqualToString:@"right_mouse_up"] ||
                            [eventType isEqualToString:@"other_mouse_up"]) {
                     d->mouse_down = 0;
                 }

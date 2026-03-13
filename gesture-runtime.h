@@ -37,11 +37,13 @@ static CGEventRef cg_event_callback(CGEventTapProxy proxy, CGEventType type, CGE
 
     switch (type) {
         case kCGEventLeftMouseDown:
+        case kCGEventRightMouseDown:
         case kCGEventOtherMouseDown:
             d->mouse_down = 1;
             if (d->three_finger_active) d->click_during_3finger = 1;
             break;
         case kCGEventLeftMouseUp:
+        case kCGEventRightMouseUp:
         case kCGEventOtherMouseUp:
             d->mouse_down = 0;
             break;
@@ -90,6 +92,8 @@ static int detector_start(GestureDetector *d) {
     CGEventMask event_mask =
         CGEventMaskBit(kCGEventLeftMouseDown) |
         CGEventMaskBit(kCGEventLeftMouseUp) |
+        CGEventMaskBit(kCGEventRightMouseDown) |
+        CGEventMaskBit(kCGEventRightMouseUp) |
         CGEventMaskBit(kCGEventOtherMouseDown) |
         CGEventMaskBit(kCGEventOtherMouseUp);
 
