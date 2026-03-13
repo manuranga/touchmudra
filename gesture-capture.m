@@ -9,6 +9,8 @@
 #import <Cocoa/Cocoa.h>
 #import <CoreGraphics/CoreGraphics.h>
 #include <signal.h>
+#include <unistd.h>
+#include <fcntl.h>
 
 #include "gesture-jsonl.h"  // shared JSONL serialization (brings in gesture-mt-types.h)
 #include "gesture-mt-load.h"  // shared MT framework loading + now_seconds
@@ -156,15 +158,19 @@ int main(int argc, const char *argv[]) {
 
         g_start_time = now_seconds();
 
-        // Write header metadata to stdout so recordings are self-describing
-        fprintf(stdout, "{\"type\":\"meta\",\"wall_time\":%.6f,\"timeout\":%.1f}\n",
-                g_start_time, g_timeout);
-        fflush(stdout);
-
         signal(SIGINT, signal_handler);
         signal(SIGTERM, signal_handler);
 
+        // Suppress MultitouchSupport framework debug output on stdout
+        // (e.g. "*** Recognized (0x6f) family***") during framework init.
+        int saved_stdout = dup(STDOUT_FILENO);
+        int devnull = open("/dev/null", O_WRONLY);
+        dup2(devnull, STDOUT_FILENO);
+        close(devnull);
+
         if (!load_multitouch_framework()) {
+            dup2(saved_stdout, STDOUT_FILENO);
+            close(saved_stdout);
             fprintf(stderr, "Cannot proceed without MultitouchSupport framework.\n");
             return 1;
         }
@@ -185,6 +191,20 @@ int main(int argc, const char *argv[]) {
             fprintf(stderr, "  Device %ld: ID %llu, builtin=%d, surface=%dx%d\n",
                     (long)i, (unsigned long long)dev_id, builtin, sw, sh);
         }
+
+        // Spin the run loop briefly so the framework finishes its lazy init
+        // (which prints debug text to stdout) while stdout is still suppressed.
+        CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.1, false);
+
+        // Restore stdout after all MT framework init is done
+        fflush(stdout);
+        dup2(saved_stdout, STDOUT_FILENO);
+        close(saved_stdout);
+
+        // Write header metadata to stdout so recordings are self-describing
+        fprintf(stdout, "{\"type\":\"meta\",\"wall_time\":%.6f,\"timeout\":%.1f}\n",
+                g_start_time, g_timeout);
+        fflush(stdout);
 
         CGEventMask event_mask =
             CGEventMaskBit(kCGEventLeftMouseDown) |

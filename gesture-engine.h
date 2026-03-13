@@ -97,6 +97,13 @@ typedef struct {
 // Ignore tiptap fingers within this fraction of the left/right trackpad edge.
 // Catches accidental thumb/palm grazes; real tiptaps stay above ~0.20.
 #define TIPTAP_EDGE_MARGIN 0.06f
+// Right-handed users tap at a slight angle; correct by rotating the
+// tap-hold vector 30° clockwise so a "horizontal" tap reads as pure-x.
+#define TIPTAP_ANGLE_RIGHT_HANDED_CORRECTION_DEG 30.0f
+#define TIPTAP_ANGLE_RIGHT_HANDED_CORRECTION_RAD (TIPTAP_ANGLE_RIGHT_HANDED_CORRECTION_DEG * (float)M_PI / 180.0f)
+// Maximum distance between hold and tap fingers (normalized coords).
+// Derived from test data max (0.386) + 20% buffer.
+#define TIPTAP_MAX_DIST 0.464f
 
 static SegmentStats analyze_segment(FingerSegment *seg) {
     SegmentStats s = {0};
@@ -168,6 +175,13 @@ static void detector_check_tiptap_on_touch(GestureDetector *d, MTTouch *tap_touc
     float tap_x = tap_touch->normalized.position.x;
     if (tap_x < TIPTAP_EDGE_MARGIN || tap_x > 1.0f - TIPTAP_EDGE_MARGIN) return;
 
+    // Reject make_touch if the finger hovered for too many frames first.
+    // A real tiptap arrives suddenly; a scroll finger descends gradually.
+    if (!is_new) {
+        FingerSegment *tap_seg = detector_find_finger(d, tap_touch->identifier);
+        if (tap_seg && tap_seg->frame_count > 2) return;
+    }
+
     for (int i = 0; i < MAX_FINGERS; i++) {
         if (!d->fingers[i].active) continue;
         if (d->fingers[i].id == tap_touch->identifier) continue;
@@ -195,8 +209,12 @@ static void detector_check_tiptap_on_touch(GestureDetector *d, MTTouch *tap_touc
         float dx = tap_touch->normalized.position.x - hold.avg_x;
         float dy = tap_touch->normalized.position.y - hold.avg_y;
         float dist = sqrtf(dx * dx + dy * dy);
-        if (dist > 0.03) {
-            detector_emit(d, dx > 0 ? GESTURE_TIPTAP_RIGHT : GESTURE_TIPTAP_LEFT);
+        if (dist > 0.03 && dist < TIPTAP_MAX_DIST) {
+            float angle = atan2f(dy, dx) - TIPTAP_ANGLE_RIGHT_HANDED_CORRECTION_RAD;
+            if (angle > -M_PI/3 && angle < M_PI/3)
+                detector_emit(d, GESTURE_TIPTAP_RIGHT);
+            else if (fabsf(angle) > 2*M_PI/3)
+                detector_emit(d, GESTURE_TIPTAP_LEFT);
         }
         return;
     }
@@ -239,8 +257,12 @@ static void detector_check_tiptap_on_lift(GestureDetector *d, FingerSegment *com
         float dx = tap.avg_x - hold.avg_x;
         float dy = tap.avg_y - hold.avg_y;
         float dist = sqrtf(dx * dx + dy * dy);
-        if (dist > 0.03) {
-            detector_emit(d, dx > 0 ? GESTURE_TIPTAP_RIGHT : GESTURE_TIPTAP_LEFT);
+        if (dist > 0.03 && dist < TIPTAP_MAX_DIST) {
+            float angle = atan2f(dy, dx) - TIPTAP_ANGLE_RIGHT_HANDED_CORRECTION_RAD;
+            if (angle > -M_PI/3 && angle < M_PI/3)
+                detector_emit(d, GESTURE_TIPTAP_RIGHT);
+            else if (fabsf(angle) > 2*M_PI/3)
+                detector_emit(d, GESTURE_TIPTAP_LEFT);
         }
         return;
     }
