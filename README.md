@@ -38,34 +38,37 @@ cat recording.jsonl | gesture-classify --json -v
 ## Architecture
 
 ```dot
-digraph GestureTool {
-  rankdir=TB;
-  node [shape=box];
+  digraph GestureTool {
+    rankdir=TB;
+    node [shape=box];
 
-  mt_types [label="gesture-mt-types.h (MTTouch struct, typedefs)"];
-  mt_load [label="gesture-mt-load.h (MT framework loading, now_seconds)"];
-  jsonl [label="gesture-jsonl.h (JSONL format: write / replay)"];
-  engine [label="gesture-engine.h (detection algorithm, types, analysis)"];
-  runtime [label="gesture-runtime.h (callbacks, run loop, globals)"];
+    mt_types [label="gesture-mt-types.h (MTTouch struct, typedefs)"];
+    mt_load [label="gesture-mt-load.h (MT framework loading, now_seconds)"];
+    jsonl [label="gesture-jsonl.h (JSONL format)"];
+    engine [label="gesture-engine.h (detection algorithm, pure)"];
+    runtime [label="gesture-runtime.h (callbacks, run loop, globals)"];
 
-  classify [label="gesture-classify.m (engine.h + jsonl.h = offline replay)"];
-  capture [label="gesture-capture.m (mt-load.h + jsonl.h = raw JSONL output)"];
-  capture_classify [label="gesture-capture-classify.m"];
-  capture_classify_send [label="gesture-capture-classify-send.m"];
+    classify [label="gesture-classify.m"];
+    capture [label="gesture-capture.m"];
+    capture_classify [label="gesture-capture-classify.m"];
+    capture_classify_send [label="gesture-capture-classify-send.m"];
 
-  mt_types -> mt_load;
-  mt_types -> jsonl;
+    mt_types -> mt_load;
+    mt_types -> jsonl;
+    mt_types -> engine;
 
-  mt_load -> engine;
-  jsonl  -> engine;
-  jsonl  -> capture;
+    jsonl  -> capture;
+    mt_load -> capture;
 
-  engine  -> runtime;
-  engine  -> classify;
+    jsonl   -> classify;
+    engine  -> classify;
 
-  runtime -> capture_classify;
-  runtime -> capture_classify_send;
-}
+    engine  -> runtime;
+    mt_load -> runtime;
+
+    runtime -> capture_classify;
+    runtime -> capture_classify_send;
+  }
 ```
 
 ## Test
