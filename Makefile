@@ -23,7 +23,19 @@ $(DIST)/tm-classify: tm-classify.m tm-engine.h tm-jsonl.h tm-mt-types.h | $(DIST
 test: $(DIST)/tm-classify
 	node test.js
 
+install: $(DIST)/touchmudra
+	sudo cp $(DIST)/touchmudra /usr/local/bin/touchmudra
+	sudo codesign --force --sign - /usr/local/bin/touchmudra
+	cp com.touchmudra.plist ~/Library/LaunchAgents/
+	@launchctl kickstart -k gui/$$(id -u)/com.touchmudra 2>/dev/null \
+		|| launchctl bootstrap gui/$$(id -u) ~/Library/LaunchAgents/com.touchmudra.plist
+
+uninstall:
+	@launchctl bootout gui/$$(id -u)/com.touchmudra 2>/dev/null || true
+	rm -f ~/Library/LaunchAgents/com.touchmudra.plist
+	sudo rm -f /usr/local/bin/touchmudra
+
 clean:
 	rm -rf $(DIST)
 
-.PHONY: all clean test
+.PHONY: all clean test install uninstall
