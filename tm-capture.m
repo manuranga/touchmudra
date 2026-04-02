@@ -1,9 +1,9 @@
-// gesture-capture: Stream raw multitouch trackpad events as JSONL to stdout
-// Usage: gesture-capture [-t <duration>]
-// Example: gesture-capture -t 10s > recording.jsonl
-//          gesture-capture | gesture-classify
+// tm-capture: Stream raw multitouch trackpad events as JSONL to stdout
+// Usage: tm-capture [-t <duration>]
+// Example: tm-capture -t 10s > recording.jsonl
+//          tm-capture | tm-classify
 //
-// Build: make gesture-capture
+// Build: make tm-capture
 
 #import <Foundation/Foundation.h>
 #import <Cocoa/Cocoa.h>
@@ -12,8 +12,8 @@
 #include <unistd.h>
 #include <fcntl.h>
 
-#include "gesture-jsonl.h"  // shared JSONL serialization (brings in gesture-mt-types.h)
-#include "gesture-mt-load.h"  // shared MT framework loading + now_seconds
+#include "tm-jsonl.h"
+#include "tm-mt-load.h"
 
 static volatile sig_atomic_t g_running = 1;
 static double g_start_time = 0;
@@ -137,7 +137,7 @@ static void print_usage(const char *prog) {
     fprintf(stderr, "  -t <duration>  Stop after duration (e.g. 10s, 1m, 0.5m)\n");
     fprintf(stderr, "\nExamples:\n");
     fprintf(stderr, "  %s -t 10s > recording.jsonl\n", prog);
-    fprintf(stderr, "  %s | gesture-classify\n", prog);
+    fprintf(stderr, "  %s | tm-classify\n", prog);
     fprintf(stderr, "\nRequires Accessibility permissions in System Settings.\n");
 }
 

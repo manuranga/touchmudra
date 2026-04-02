@@ -1,15 +1,15 @@
-// gesture-classify: Classify gestures from a JSONL touch stream on stdin
-// Usage: gesture-classify [-v] [--json]
+// tm-classify: Classify gestures from a JSONL touch stream on stdin
+// Usage: tm-classify [-v] [--json]
 //
-//   gesture-capture | gesture-classify
-//   gesture-capture -t 5s | gesture-classify
-//   cat recording.jsonl | gesture-classify
-//   cat recording.jsonl | gesture-classify --json
+//   tm-capture | tm-classify
+//   tm-capture -t 5s | tm-classify
+//   cat recording.jsonl | tm-classify
+//   cat recording.jsonl | tm-classify --json
 //
-// Build: make gesture-classify
+// Build: make tm-classify
 
-#include "gesture-engine.h"
-#include "gesture-jsonl.h"
+#include "tm-engine.h"
+#include "tm-jsonl.h"
 
 static int g_verbose = 0;
 static int g_json = 0;

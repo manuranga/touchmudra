@@ -3,24 +3,24 @@ CFLAGS = -Wall -O2
 FRAMEWORKS = -framework Foundation -framework Cocoa -framework CoreGraphics
 DIST = dist
 
-all: $(DIST)/gesture-capture $(DIST)/gesture-capture-classify $(DIST)/gesture-capture-classify-send $(DIST)/gesture-classify
+all: $(DIST)/tm-capture $(DIST)/tm-capture-classify $(DIST)/touchmudra $(DIST)/tm-classify
 
 $(DIST):
 	mkdir -p $(DIST)
 
-$(DIST)/gesture-capture: gesture-capture.m gesture-jsonl.h gesture-mt-load.h gesture-mt-types.h | $(DIST)
+$(DIST)/tm-capture: tm-capture.m tm-jsonl.h tm-mt-load.h tm-mt-types.h | $(DIST)
 	$(CC) $(CFLAGS) $(FRAMEWORKS) -o $@ $<
 
-$(DIST)/gesture-capture-classify: gesture-capture-classify.m gesture-runtime.h gesture-engine.h gesture-mt-load.h gesture-mt-types.h | $(DIST)
+$(DIST)/tm-capture-classify: tm-capture-classify.m tm-runtime.h tm-engine.h tm-mt-load.h tm-mt-types.h | $(DIST)
 	$(CC) $(CFLAGS) $(FRAMEWORKS) -o $@ $<
 
-$(DIST)/gesture-capture-classify-send: gesture-capture-classify-send.m gesture-runtime.h gesture-engine.h gesture-mt-load.h gesture-mt-types.h | $(DIST)
+$(DIST)/touchmudra: touchmudra.m tm-runtime.h tm-engine.h tm-mt-load.h tm-mt-types.h | $(DIST)
 	$(CC) $(CFLAGS) $(FRAMEWORKS) -o $@ $<
 
-$(DIST)/gesture-classify: gesture-classify.m gesture-engine.h gesture-jsonl.h gesture-mt-types.h | $(DIST)
+$(DIST)/tm-classify: tm-classify.m tm-engine.h tm-jsonl.h tm-mt-types.h | $(DIST)
 	$(CC) $(CFLAGS) $(FRAMEWORKS) -o $@ $<
 
-test: $(DIST)/gesture-classify
+test: $(DIST)/tm-classify
 	node test.js
 
 clean:

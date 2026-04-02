@@ -1,10 +1,9 @@
-// gesture-mt-load.h: MultitouchSupport framework loading and timing
-// Shared by gesture-detector.h (live detection) and gesture-capture.m (recording)
+// tm-mt-load.h: MultitouchSupport framework loading and timing
 
-#ifndef GESTURE_MT_LOAD_H
-#define GESTURE_MT_LOAD_H
+#ifndef TM_MT_LOAD_H
+#define TM_MT_LOAD_H
 
-#include "gesture-mt-types.h"
+#include "tm-mt-types.h"
 #include <CoreFoundation/CoreFoundation.h>
 #include <dlfcn.h>
 #include <sys/time.h>
@@ -37,4 +36,4 @@ static int load_multitouch_framework(void) {
     return MTDeviceCreateList && MTRegisterContactFrameCallback && MTDeviceStart && MTDeviceStop;
 }
 
-#endif // GESTURE_MT_LOAD_H
+#endif // TM_MT_LOAD_H

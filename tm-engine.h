@@ -1,17 +1,16 @@
-// gesture-engine.h: Shared multitouch gesture detection types and logic
-// Used by gesture-capture-classify, gesture-capture-classify-send (via gesture-runtime.h), and gesture-classify
+// tm-engine.h: Multitouch gesture detection types and logic
+// Used by tm-capture-classify, touchmudra (via tm-runtime.h), and tm-classify
 
-#ifndef GESTURE_ENGINE_H
-#define GESTURE_ENGINE_H
+#ifndef TM_ENGINE_H
+#define TM_ENGINE_H
 
 #import <Foundation/Foundation.h>
 #import <Cocoa/Cocoa.h>
 #import <CoreGraphics/CoreGraphics.h>
 #include <signal.h>
 #include <math.h>
-// --- MultitouchSupport private framework types ---
 
-#include "gesture-mt-types.h"
+#include "tm-mt-types.h"
 
 // --- Finger tracking ---
 
@@ -102,6 +101,8 @@ typedef struct {
 // Maximum distance between hold and tap fingers (normalized coords).
 // Derived from test data max (0.386) + 20% buffer.
 #define TIPTAP_MAX_DIST 0.464f
+// Minimum size to classify a touch as a palm (excluded from finger counts).
+#define PALM_MIN_SIZE 1.5f
 
 static SegmentStats analyze_segment(FingerSegment *seg) {
     SegmentStats s = {0};
@@ -125,7 +126,7 @@ static SegmentStats analyze_segment(FingerSegment *seg) {
         sum_density += f->density;
         sum_x += f->norm_x;
         sum_y += f->norm_y;
-        if (f->num_touches > s.max_concurrent) s.max_concurrent = f->num_touches;
+        if (f->num_touching > s.max_concurrent) s.max_concurrent = f->num_touching;
     }
     s.mean_size = sum_size / seg->frame_count;
     s.mean_density = sum_density / seg->frame_count;
@@ -239,6 +240,7 @@ static void detector_check_tiptap_on_lift(GestureDetector *d, FingerSegment *com
         if (d->fingers[i].id == completed->id) continue;
 
         SegmentStats hold = analyze_segment(&d->fingers[i]);
+        if (hold.mean_size >= 2.0) continue;
         if (hold.avg_x < TIPTAP_EDGE_MARGIN || hold.avg_x > 1.0f - TIPTAP_EDGE_MARGIN) continue;
         if (hold.duration <= tap.duration) continue;
 
@@ -283,6 +285,7 @@ static void detector_try_three_finger_swipe(GestureDetector *d) {
             float total_disp_y = 0;
             int valid = 1;
             double earliest_start = 1e18, latest_end = 0;
+            double latest_start = 0, earliest_end = 1e18;
             int had_click = d->click_during_3finger;
 
             for (int i = start; i <= end && i < start + 3; i++) {
@@ -292,17 +295,20 @@ static void detector_try_three_finger_swipe(GestureDetector *d) {
                 if (s.duration < 0.10 || s.duration > 2.0) { valid = 0; break; }
 
                 total_disp_y += s.disp_y;
-                if (d->completed[i].frames[0].time < earliest_start)
-                    earliest_start = d->completed[i].frames[0].time;
-                double end_time = d->completed[i].frames[d->completed[i].frame_count - 1].time;
-                if (end_time > latest_end) latest_end = end_time;
+                double seg_start = d->completed[i].frames[0].time;
+                double seg_end = d->completed[i].frames[d->completed[i].frame_count - 1].time;
+                if (seg_start < earliest_start) earliest_start = seg_start;
+                if (seg_start > latest_start) latest_start = seg_start;
+                if (seg_end > latest_end) latest_end = seg_end;
+                if (seg_end < earliest_end) earliest_end = seg_end;
             }
 
             if (!valid) continue;
             if (latest_end - earliest_start > 2.0) continue;
+            if (latest_start >= earliest_end) continue;
 
             float avg_disp_y = total_disp_y / 3.0f;
-            if (fabsf(avg_disp_y) > 0.10) {
+            if (fabsf(avg_disp_y) > 0.20) {
                 GestureType gesture;
                 if (avg_disp_y > 0) {
                     gesture = had_click ? GESTURE_3F_CLICK_SWIPE_UP : GESTURE_3F_SWIPE_UP;
@@ -334,8 +340,14 @@ static void detector_try_three_finger_swipe(GestureDetector *d) {
 static void detector_process_frame(GestureDetector *d, MTTouch *touches, int numTouches) {
     int touching_count = 0;
     for (int i = 0; i < numTouches; i++) {
-        if (touches[i].state == 3 || touches[i].state == 4)
+        if (touches[i].state == 3 || touches[i].state == 4) {
+            float tx = touches[i].normalized.position.x;
+            if (tx < TIPTAP_EDGE_MARGIN || tx > 1.0f - TIPTAP_EDGE_MARGIN)
+                continue;
+            if (touches[i].size >= PALM_MIN_SIZE)
+                continue;
             touching_count++;
+        }
     }
 
     if (touching_count >= 3) {
@@ -398,4 +410,4 @@ static void detector_process_frame(GestureDetector *d, MTTouch *touches, int num
 }
 
 
-#endif // GESTURE_ENGINE_H
+#endif // TM_ENGINE_H

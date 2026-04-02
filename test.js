@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Test runner for gesture-classify
-// Scans data/*.jsonl, pipes each through gesture-classify -v --json,
+// Test runner for tm-classify
+// Scans data/*.jsonl, pipes each through tm-classify -v --json,
 // compares detected gestures+lines against data/*.json expectations.
 
 const { execSync } = require("child_process");
@@ -8,7 +8,7 @@ const fs = require("fs");
 const path = require("path");
 
 const dataDir = path.join(__dirname, "data");
-const classify = path.join(__dirname, "dist", "gesture-classify");
+const classify = path.join(__dirname, "dist", "tm-classify");
 
 const files = fs
   .readdirSync(dataDir)

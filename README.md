@@ -1,4 +1,4 @@
-# gesture-tool
+# Touch Mudra
 
 Custom macOS trackpad gesture detection using the MultitouchSupport framework.
 
@@ -16,42 +16,42 @@ Binaries are output to `dist/`.
 
 ## Tools
 
-| Binary                          | Purpose                                                                    |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `gesture-capture`               | Stream raw touch frames as JSONL to stdout                                 |
-| `gesture-classify`              | Classify a JSONL touch stream from stdin                                   |
-| `gesture-capture-classify`      | Same as `gesture-capture \| gesture-classify` but without JSONL in between |
-| `gesture-capture-classify-send` | Do above then send keystrokes (e.g. tiptap → Ctrl+PageUp/Down)             |
+| Binary                | Purpose                                                                    |
+| --------------------- | -------------------------------------------------------------------------- |
+| `tm-capture`          | Stream raw touch frames as JSONL to stdout                                 |
+| `tm-classify`         | Classify a JSONL touch stream from stdin                                   |
+| `tm-capture-classify` | Same as `tm-capture \| tm-classify` but without JSONL in between           |
+| `touchmudra`          | Do above then send keystrokes (e.g. tiptap → Ctrl+PageUp/Down)            |
 
 ```sh
 # Save a recording, classify later
-gesture-capture -t 10s > recording.jsonl
-cat recording.jsonl | gesture-classify
+tm-capture -t 10s > recording.jsonl
+cat recording.jsonl | tm-classify
 
 # Verbose (with line numbers)
-cat recording.jsonl | gesture-classify -v
+cat recording.jsonl | tm-classify -v
 
 # Machine-readable JSON output, this is what we use for tests
-cat recording.jsonl | gesture-classify --json -v
+cat recording.jsonl | tm-classify --json -v
 ```
 
 ## Architecture
 
 ```dot
-  digraph GestureTool {
+  digraph TouchMudra {
     rankdir=TB;
     node [shape=box];
 
-    mt_types [label="gesture-mt-types.h (MTTouch struct, typedefs)"];
-    mt_load [label="gesture-mt-load.h (MT framework loading, now_seconds)"];
-    jsonl [label="gesture-jsonl.h (JSONL format)"];
-    engine [label="gesture-engine.h (detection algorithm, pure)"];
-    runtime [label="gesture-runtime.h (callbacks, run loop, globals)"];
+    mt_types [label="tm-mt-types.h (MTTouch struct, typedefs)"];
+    mt_load [label="tm-mt-load.h (MT framework loading, now_seconds)"];
+    jsonl [label="tm-jsonl.h (JSONL format)"];
+    engine [label="tm-engine.h (detection algorithm, pure)"];
+    runtime [label="tm-runtime.h (callbacks, run loop, globals)"];
 
-    classify [label="gesture-classify.m"];
-    capture [label="gesture-capture.m"];
-    capture_classify [label="gesture-capture-classify.m"];
-    capture_classify_send [label="gesture-capture-classify-send.m"];
+    classify [label="tm-classify.m"];
+    capture [label="tm-capture.m"];
+    capture_classify [label="tm-capture-classify.m"];
+    touchmudra [label="touchmudra.m"];
 
     mt_types -> mt_load;
     mt_types -> jsonl;
@@ -67,7 +67,7 @@ cat recording.jsonl | gesture-classify --json -v
     mt_load -> runtime;
 
     runtime -> capture_classify;
-    runtime -> capture_classify_send;
+    runtime -> touchmudra;
   }
 ```
 
@@ -75,4 +75,4 @@ cat recording.jsonl | gesture-classify --json -v
 
     make test
 
-Runs `node test.js` — for each `data/*.jsonl` recording, pipes it through `gesture-classify --json -v` and compares against the matching `data/*.json` expectation file.
+Runs `node test.js` — for each `data/*.jsonl` recording, pipes it through `tm-classify --json -v` and compares against the matching `data/*.json` expectation file.

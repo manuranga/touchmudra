@@ -1,13 +1,13 @@
-// gesture-runtime.h: Live multitouch detector lifecycle
+// tm-runtime.h: Live multitouch detector lifecycle
 // Provides detector_init, detector_start, detector_run, detector_stop
 // plus multitouch framework loading, touch/CGEvent callbacks, and signal handling.
-// Used by gesture-capture-classify and gesture-capture-classify-send.
+// Used by tm-capture-classify and touchmudra.
 
-#ifndef GESTURE_RUNTIME_H
-#define GESTURE_RUNTIME_H
+#ifndef TM_RUNTIME_H
+#define TM_RUNTIME_H
 
-#include "gesture-engine.h"
-#include "gesture-mt-load.h"
+#include "tm-engine.h"
+#include "tm-mt-load.h"
 
 // --- Global detector pointer (for C callbacks) ---
 
@@ -136,4 +136,4 @@ static void detector_stop(GestureDetector *d) {
     }
 }
 
-#endif // GESTURE_RUNTIME_H
+#endif // TM_RUNTIME_H

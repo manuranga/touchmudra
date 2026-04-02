@@ -1,14 +1,14 @@
-// gesture-capture-classify-send: Realtime gesture detector that sends keystrokes to foreground app
+// touchmudra: Realtime gesture detector that sends keystrokes to foreground app
 // Keystrokes are per-app: looks up the frontmost application's bundle ID and dispatches
 // to the matching AppKeymap entry, falling back to the default keymap.
 //
 // Foreground app detection uses NSWorkspace notifications + CGWindowList fallback
 // so that workspace (Space) switches are detected immediately, before the user clicks.
 //
-// Usage: gesture-capture-classify-send
-// Build: make gesture-capture-classify-send
+// Usage: touchmudra
+// Build: make touchmudra
 
-#include "gesture-runtime.h"
+#include "tm-runtime.h"
 
 // ---------------------------------------------------------------------------
 // macOS virtual keycodes
@@ -240,7 +240,7 @@ int main(int argc, const char *argv[]) {
 
         setup_app_tracking();
 
-        fprintf(stderr, "gesture-capture-classify-send running. Ctrl-C to stop.\n");
+        fprintf(stderr, "touchmudra running. Ctrl-C to stop.\n");
         fprintf(stderr, "Per-app keymaps loaded (%d entries, first is default).\n", g_keymap_count);
 
         detector_run(&d);

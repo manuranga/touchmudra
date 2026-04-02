@@ -1,10 +1,10 @@
-// gesture-capture-classify: Realtime trackpad gesture detector
+// tm-capture-classify: Realtime trackpad gesture detector
 // Detects: 3-FINGER-SWIPE-UP, 3-FINGER-SWIPE-DOWN, 3-FINGER-CLICK-SWIPE-UP, TIPTAP-LEFT, TIPTAP-RIGHT
-// Usage: gesture-capture-classify
+// Usage: tm-capture-classify
 //
-// Build: make gesture-capture-classify
+// Build: make tm-capture-classify
 
-#include "gesture-runtime.h"
+#include "tm-runtime.h"
 
 static void print_gesture(GestureType gesture, void *ctx) {
     printf("%s\n", gesture_name(gesture));
@@ -18,7 +18,7 @@ int main(int argc, const char *argv[]) {
 
         if (!detector_start(&d)) return 1;
 
-        fprintf(stderr, "gesture-capture-classify running. Ctrl-C to stop.\n");
+        fprintf(stderr, "tm-capture-classify running. Ctrl-C to stop.\n");
         fprintf(stderr, "Detecting: 3-FINGER-SWIPE-UP, 3-FINGER-SWIPE-DOWN, 3-FINGER-CLICK-SWIPE-UP, TIPTAP-LEFT, TIPTAP-RIGHT\n");
 
         detector_run(&d);

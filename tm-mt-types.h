@@ -1,9 +1,7 @@
-// gesture-mt-types.h: Shared MultitouchSupport type definitions
-// Included by both gesture-common.h (detection) and gesture-capture.m (recording)
-// so the struct layout is always in sync.
+// tm-mt-types.h: Shared MultitouchSupport type definitions
 
-#ifndef GESTURE_MT_TYPES_H
-#define GESTURE_MT_TYPES_H
+#ifndef TM_MT_TYPES_H
+#define TM_MT_TYPES_H
 
 typedef struct { float x, y; } MTPoint;
 typedef struct { MTPoint position, velocity; } MTReadout;
@@ -29,4 +27,4 @@ typedef struct {
 typedef void *MTDeviceRef;
 typedef void (*MTContactCallbackFunction)(MTDeviceRef, MTTouch*, int, double, int);
 
-#endif // GESTURE_MT_TYPES_H
+#endif // TM_MT_TYPES_H
