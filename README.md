@@ -37,38 +37,36 @@ cat recording.jsonl | tm-classify --json -v
 
 ## Architecture
 
-```dot
-  digraph TouchMudra {
-    rankdir=TB;
-    node [shape=box];
+```mermaid
+graph TD
+    mt_types["tm-mt-types.h - MTTouch struct, typedefs"]
 
-    mt_types [label="tm-mt-types.h (MTTouch struct, typedefs)"];
-    mt_load [label="tm-mt-load.h (MT framework loading, now_seconds)"];
-    jsonl [label="tm-jsonl.h (JSONL format)"];
-    engine [label="tm-engine.h (detection algorithm, pure)"];
-    runtime [label="tm-runtime.h (callbacks, run loop, globals)"];
+    mt_load["tm-mt-load.h - framework loading, now_seconds"]
+    jsonl["tm-jsonl.h - JSONL format"]
+    engine["tm-engine.h - detection algorithm, pure"]
 
-    classify [label="tm-classify.m"];
-    capture [label="tm-capture.m"];
-    capture_classify [label="tm-capture-classify.m"];
-    touchmudra [label="touchmudra.m"];
+    capture["tm-capture.m"]
+    classify["tm-classify.m"]
+    runtime["tm-runtime.h - callbacks, run loop, globals"]
 
-    mt_types -> mt_load;
-    mt_types -> jsonl;
-    mt_types -> engine;
+    capture_classify["tm-capture-classify.m"]
+    touchmudra["touchmudra.m"]
 
-    jsonl  -> capture;
-    mt_load -> capture;
+    mt_types --> mt_load
+    mt_types --> jsonl
+    mt_types --> engine
 
-    jsonl   -> classify;
-    engine  -> classify;
+    mt_load --> capture
+    jsonl --> capture
 
-    engine  -> runtime;
-    mt_load -> runtime;
+    jsonl --> classify
+    engine --> classify
 
-    runtime -> capture_classify;
-    runtime -> touchmudra;
-  }
+    mt_load --> runtime
+    engine --> runtime
+
+    runtime --> capture_classify
+    runtime --> touchmudra
 ```
 
 ## Test
